@@ -1,6 +1,6 @@
 # Release and artifact verification
 
-Invokrum releases are gated prereleases built from version tags on the default branch. The release workflow reuses the complete CI workflow before creating any draft release.
+Invokrum Community retains immutable source tags, historical release artifacts and read-only package qualification. New public executable binary releases are no longer published. The qualification workflow reuses the complete CI workflow.
 
 ## Release inputs
 
@@ -11,15 +11,11 @@ A release tag must:
 - point to the current `main` commit;
 - pass formatting, Clippy, architecture, security, schema, integration, E2E, golden, and portable-build gates.
 
-The workflow never executes pull-request code with release-write or attestation permissions. Tag builds run only from repository-owned refs on GitHub-hosted runners.
-
-Every `gh release` command passes `--repo "$GITHUB_REPOSITORY"` explicitly so release operations remain valid in jobs that intentionally do not check out the repository.
+Qualification runs with read-only repository permissions and never publishes executable archives.
 
 ## Create a release tag
 
-The manually dispatched **Create Release Tag** workflow creates the immutable annotated tag and then explicitly dispatches the separate **Release** workflow at that tag. It does not change source versions, release notes, or other repository files.
-
-The explicit dispatch is required because GitHub suppresses ordinary workflow chaining for refs created with the workflow's `GITHUB_TOKEN`. The Release workflow also retains its `push.tags` trigger for tags created outside GitHub Actions.
+The manually dispatched **Create Release Tag** workflow creates the immutable annotated tag without dispatching a binary publisher. It does not change source versions, release notes, or other repository files.
 
 The workflow supports these version-selection modes:
 
@@ -40,14 +36,13 @@ The workflow also:
 - rejects an existing local or remote tag;
 - reuses `scripts/release.py validate-tag`;
 - creates an annotated tag object and immutable tag reference through the GitHub API;
-- never force-moves or replaces an existing tag;
-- dispatches the Release workflow using the immutable tag ref.
+- never force-moves or replaces an existing tag.
 
-To create the current workspace release, open **Actions → Create Release Tag → Run workflow**, select `workspace`, leave the target as `main`, and enter `CREATE TAG`. The workflow creates the tag and dispatches **Release** at that exact ref.
+To create the current workspace release, open **Actions → Create Release Tag → Run workflow**, select `workspace`, leave the target as `main`, and enter `CREATE TAG`. The workflow creates the immutable source tag. Read-only qualification may run separately at a tag containing the revised qualification workflow.
 
-## Produced targets
+## Qualification targets and historical releases
 
-Each tagged prerelease builds one CLI archive for:
+Read-only tagged qualification builds CLI archives for:
 
 - `x86_64-unknown-linux-gnu` on Ubuntu 24.04;
 - `x86_64-apple-darwin` on an Intel macOS runner;
@@ -64,14 +59,14 @@ Each archive contains:
 - `LICENSE`;
 - `SBOM.spdx.json`.
 
-Each release also publishes:
+Historical public releases also included:
 
 - a standalone target-specific SPDX 2.3 JSON SBOM;
 - a SHA-256 checksum file for the archive;
 - a GitHub artifact provenance attestation;
 - a GitHub SPDX SBOM attestation.
 
-The release remains a draft if any target build, packaging step, attestation, or upload fails. It is published as a prerelease only after every target succeeds.
+The current qualification workflow creates no draft release or public executable upload. Existing attestations remain evidence for historical artifacts.
 
 ## Determinism boundary
 
@@ -107,24 +102,9 @@ gh attestation verify \
 
 Artifact attestations use short-lived keyless signing credentials issued during the trusted workflow. There is no long-lived project signing key to distribute or rotate. Attestations establish workflow provenance for exact artifact digests; they do not authenticate overlay packs or make prompt content semantically safe.
 
-## Release procedure
+## Source tag qualification
 
-1. Update the workspace version and release notes in a reviewed pull request.
-2. Ensure the default branch is green.
-3. Dispatch **Create Release Tag** using `workspace` or an increment/explicit mode that resolves to the reviewed workspace version.
-4. The tag workflow creates the immutable tag and explicitly dispatches **Release** at that tag.
-5. The Release workflow reruns all required delivery gates.
-6. Review the draft release, checksums, SBOMs, and attestation links.
-7. The workflow publishes the prerelease after all matrix jobs complete.
-8. Verify at least one asset using both its checksum and `gh attestation verify`.
-
-## Recover an existing draft release
-
-Rerunning a failed tagged workflow uses the workflow snapshot stored at that immutable tag. A later workflow fix on `main` is therefore not applied to that rerun.
-
-When the build and upload jobs succeeded but publication failed, use **Publish Existing Draft Release** from `main`. Supply the immutable tag and type `PUBLISH RELEASE`. The recovery workflow verifies that the tag exists, the matching release is still a draft, and the complete expected archive, checksum, and SPDX SBOM asset set is present for Linux, macOS, and Windows before publishing it as a prerelease. It never moves the tag or rebuilds artifacts.
-
-A failed run may leave a draft release. Correct the cause and rerun from the same immutable tag only when the source commit remains appropriate. Do not move a published version tag; create a new version for changed source or artifacts.
+Prepare reviewed version metadata, pass the existing quality gates and explicitly create the immutable source tag. Use the revised read-only qualification workflow only at a tag containing this change. Do not dispatch or rerun the old release or draft-publisher workflows at historical refs: those definitions can still perform writes. Verify historical dispatch/rerun restrictions and publication authority separately before claiming operational retirement. Preserve prior tags, release assets and verification evidence.
 
 ## Dependency and scanner exceptions
 

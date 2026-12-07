@@ -16,26 +16,24 @@ class ReleaseWorkflowDispatchContractTests(unittest.TestCase):
         self.assertIn('group: release-${{ github.ref }}', workflow)
         self.assertIn('validate-tag --tag "$GITHUB_REF_NAME"', workflow)
 
-    def test_release_gh_commands_are_repository_scoped(self) -> None:
+    def test_release_qualification_is_read_only(self) -> None:
         workflow = RELEASE_WORKFLOW.read_text(encoding="utf-8")
 
-        self.assertIn(
-            'gh release edit "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --draft=false --prerelease',
-            workflow,
-        )
-        self.assertIn('gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY"', workflow)
-        self.assertIn('--repo "$GITHUB_REPOSITORY"', workflow)
+        self.assertNotIn("gh release", workflow)
+        self.assertNotIn("contents: write", workflow)
+        self.assertNotIn("id-token: write", workflow)
+        self.assertIn("scripts/release.py package", workflow)
 
-    def test_tag_workflow_dispatches_release_at_created_immutable_tag(self) -> None:
+    def test_tag_workflow_preserves_immutable_tag_without_release_dispatch(self) -> None:
         workflow = TAG_WORKFLOW.read_text(encoding="utf-8")
 
-        self.assertIn("actions: write", workflow)
+        self.assertNotIn("actions: write", workflow)
         self.assertIn("contents: write", workflow)
-        self.assertIn('gh workflow run release.yml --ref "$TAG"', workflow)
+        self.assertNotIn('gh workflow run release.yml', workflow)
         self.assertIn('-f ref="refs/tags/$TAG"', workflow)
         self.assertIn('if git show-ref --verify --quiet "refs/tags/$tag"', workflow)
         self.assertNotIn("secrets.", workflow)
-        self.assertNotIn("--force", workflow)
+        self.assertNotIn("git push --force", workflow)
 
     def test_tag_workflow_does_not_mutate_reviewed_version_files(self) -> None:
         workflow = TAG_WORKFLOW.read_text(encoding="utf-8")
