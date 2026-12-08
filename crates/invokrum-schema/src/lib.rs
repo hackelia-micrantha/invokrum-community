@@ -164,11 +164,11 @@ pub fn parse_yaml_with_limits(
     ensure_document_size(input, limits)?;
     preflight_yaml(input, limits.nesting_depth())?;
 
-    let envelope: SchemaEnvelope = serde_yaml_ng::from_str(input)
+    let envelope: SchemaEnvelope = serde_yaml_bw::from_str(input)
         .map_err(|error| SchemaError::decode("yaml", &error.to_string()))?;
     ensure_supported_schema(&envelope.schema)?;
 
-    let document: PackDocument = serde_yaml_ng::from_str(input)
+    let document: PackDocument = serde_yaml_bw::from_str(input)
         .map_err(|error| SchemaError::decode("yaml", &error.to_string()))?;
     document.ensure_declaration_limits(limits.declarations())?;
     document.try_into()

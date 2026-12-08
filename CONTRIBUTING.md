@@ -13,7 +13,7 @@ Invokrum Community accepts focused issues and pull requests for intentionally pu
 
 This repository is the public community distribution and contract surface. The canonical `hackelia-micrantha/invokrum` repository separately owns current engine implementation, product builds, and canonical release identity.
 
-The repository history contains implementation source that was already public before the source-exposure cutover. During the transition that source remains buildable only until the replacement public binary path is proven. Its presence does not make this repository a second product build authority.
+The repository history contains implementation source that was already public before the source-exposure cutover. The published source remains buildable; new public executable binary distribution is retired. Its presence does not make this repository a second product build authority.
 
 The forward contribution path is:
 
@@ -49,7 +49,7 @@ A pull request should state:
 
 For externally observable behavior, include tests and stable fixtures where relevant. Public JSON, schemas, exit codes, canonicalization, lockfiles, signatures, installation evidence, release metadata, package definitions, or adapter contracts require explicit compatibility review.
 
-A public package/release change must not rebuild an independently modified binary under an existing canonical product version. Product artifacts are promoted from the canonical release authority and identified by immutable digests.
+A public package/release change must not rebuild an independently modified binary under an existing canonical product version. Historical product artifacts retain their original canonical provenance and immutable digests.
 
 ## Security reports
 

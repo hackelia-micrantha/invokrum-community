@@ -1,4 +1,4 @@
-name: Release
+name: Release qualification
 
 on:
   push:
@@ -20,12 +20,12 @@ jobs:
     permissions:
       contents: read
 
-  prepare:
-    name: Validate tag and create draft
+  validate-tag:
+    name: Validate immutable tag
     needs: quality
     runs-on: ubuntu-24.04
     permissions:
-      contents: write
+      contents: read
     steps:
       - name: Check out complete repository history without credentials
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
@@ -36,40 +36,19 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          test "$GITHUB_REF_TYPE" = "tag"
           tag_commit="$(git rev-list --max-count=1 "$GITHUB_REF_NAME")"
           test "$tag_commit" = "$GITHUB_SHA"
           git fetch --no-tags origin main
           git merge-base --is-ancestor "$GITHUB_SHA" origin/main
       - name: Validate tag against workspace version
         run: python3 scripts/release.py validate-tag --tag "$GITHUB_REF_NAME"
-      - name: Create or reuse draft prerelease
-        env:
-          GH_TOKEN: ${{ github.token }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            is_draft="$(gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft)"
-            if [ "$is_draft" != "true" ]; then
-              echo "release $GITHUB_REF_NAME is already published and will not be modified" >&2
-              exit 1
-            fi
-            gh release edit "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --draft --prerelease
-          else
-            gh release create "$GITHUB_REF_NAME" \
-              --repo "$GITHUB_REPOSITORY" \
-              --draft \
-              --prerelease \
-              --verify-tag \
-              --generate-notes \
-              --title "$GITHUB_REF_NAME"
-          fi
 
   build:
-    name: Build and attest (${{ matrix.target }})
+    name: Build and verify (${{ matrix.target }})
     needs:
       - quality
-      - prepare
+      - validate-tag
     strategy:
       fail-fast: false
       matrix:
@@ -88,10 +67,7 @@ jobs:
             python: python
     runs-on: ${{ matrix.runner }}
     permissions:
-      contents: write
-      id-token: write
-      attestations: write
-      artifact-metadata: write
+      contents: read
     steps:
       - name: Check out tagged source without credentials
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
@@ -129,36 +105,3 @@ jobs:
             --sbom "dist/invokrum-$GITHUB_REF_NAME-${{ matrix.target }}.spdx.json" \
             --dist dist \
             --epoch "$SOURCE_DATE_EPOCH"
-      - name: Attest build provenance
-        uses: actions/attest@59d89421af93a897026c735860bf21b6eb4f7b26
-        with:
-          subject-path: ${{ steps.package.outputs.archive }}
-      - name: Attest SPDX SBOM
-        uses: actions/attest@59d89421af93a897026c735860bf21b6eb4f7b26
-        with:
-          subject-path: ${{ steps.package.outputs.archive }}
-          sbom-path: ${{ steps.package.outputs.sbom }}
-      - name: Upload immutable release inputs
-        env:
-          GH_TOKEN: ${{ github.token }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          gh release upload "$GITHUB_REF_NAME" \
-            --repo "$GITHUB_REPOSITORY" \
-            "${{ steps.package.outputs.archive }}" \
-            "${{ steps.package.outputs.checksum }}" \
-            "${{ steps.package.outputs.sbom }}" \
-            --clobber
-
-  publish:
-    name: Publish prerelease
-    needs: build
-    runs-on: ubuntu-24.04
-    permissions:
-      contents: write
-    steps:
-      - name: Publish only after all targets succeed
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh release edit "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --draft=false --prerelease

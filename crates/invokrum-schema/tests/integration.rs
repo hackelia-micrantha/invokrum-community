@@ -50,6 +50,16 @@ fn duplicate_named_fields_have_a_stable_error_category() {
 }
 
 #[test]
+fn yaml_duplicate_keys_with_different_quoting_are_rejected_before_schema_negotiation() {
+    let input = "schema: invokrum.dev/v2\nid: example\nfuture:\n  mode: first\n  'mode': second\n";
+
+    assert_eq!(
+        parse_yaml(input),
+        Err(SchemaError::DuplicateMappingKey { format: "yaml" })
+    );
+}
+
+#[test]
 fn duplicate_profile_selection_keys_are_rejected_at_any_mapping_depth() {
     let duplicate_json = r#"{
         "schema":"invokrum.dev/v1",

@@ -64,7 +64,7 @@ pub(crate) fn preflight_json(input: &str, maximum_depth: usize) -> Result<(), Pr
 pub(crate) fn preflight_yaml(input: &str, maximum_depth: usize) -> Result<(), PreflightError> {
     validate_yaml_subset(input)?;
 
-    let mut documents = serde_yaml_ng::Deserializer::from_str(input);
+    let mut documents = serde_yaml_bw::Deserializer::from_str(input);
     let first = documents.next().ok_or_else(|| PreflightError::Decode {
         format: "yaml",
         message: "empty YAML document".to_owned(),
@@ -82,7 +82,11 @@ pub(crate) fn preflight_yaml(input: &str, maximum_depth: usize) -> Result<(), Pr
 }
 
 fn classify_decode(format: &'static str, message: &str, maximum_depth: usize) -> PreflightError {
-    if message.contains(DUPLICATE_MAPPING_KEY_MARKER) {
+    // The YAML backend may reject a duplicate before the visitor sees it.
+    // Preserve the public error category without disabling either rejection.
+    if message.contains(DUPLICATE_MAPPING_KEY_MARKER)
+        || (format == "yaml" && message.contains("duplicate entry with key "))
+    {
         PreflightError::DuplicateMappingKey { format }
     } else if format == "yaml" && message.contains(MERGE_MAPPING_KEY_MARKER) {
         PreflightError::UnsupportedYamlFeature(YamlFeature::MergeKey)

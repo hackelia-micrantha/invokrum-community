@@ -1,21 +1,6 @@
-# Public binary distribution
+# Historical public binary distribution
 
-Invokrum Community is transitioning from an independently buildable public-source snapshot to the public distribution surface for binaries produced by the private canonical Invokrum build/release authority.
-
-## Target topology
-
-```text
-hackelia-micrantha/invokrum (private canonical source/build authority)
-  -> immutable reviewed tag
-  -> canonical platform archives + checksums + SPDX SBOMs + provenance
-  -> byte-for-byte promotion
-  -> hackelia-micrantha/invokrum-community (public distribution authority)
-       -> release.json
-       -> binary-oriented Nix flake
-       -> public contracts, schemas, examples, man page, verification docs
-```
-
-The public repository must not rebuild a second executable and assign it the same product release identity. Canonical artifact bytes are promoted unchanged.
+The planned public binary-only distribution cutover is retired. Existing historical assets, source tags, public source and contracts retain their existing terms. No new public executable binary releases are planned.
 
 ## Release metadata
 
@@ -39,32 +24,7 @@ Earlier source-build evaluation on aarch64 does not imply an aarch64 binary rele
 
 ## Nix contract
 
-The binary-oriented flake will fetch immutable public release archives using fixed hashes from reviewed distribution metadata. It must install:
-
-```text
-$out/bin/invokrum
-$out/share/man/man1/invokrum.1[.gz]
-```
-
-and expose stable package/app outputs without requiring access to the private canonical repository or a Rust implementation toolchain.
-
-A clean consumer must be able to evaluate, build, and run the public flake with GitHub/private-source credentials unset.
-
-## Promotion ordering
-
-For a new product release:
-
-1. canonical source/version changes are reviewed and merged;
-2. the canonical immutable tag is created;
-3. canonical CI builds, checks, attests, and publishes the release artifacts;
-4. public `release.json` and the binary flake are reviewed against the exact canonical commit and artifact digests;
-5. the exact reviewed public commit is smoke-tested against the canonical artifact before an immutable public tag is created;
-6. the public tag is created only after that smoke succeeds;
-7. the canonical files are uploaded byte-for-byte to a draft public release;
-8. public and canonical copies are compared before publication;
-9. the public release is published and anonymously downloadable bytes are compared again.
-
-The public tag must not be burned by an untested package definition.
+The current source-building Nix flake remains the published source installation path. Use exact reviewed source tags and locked inputs. The proposed public binary-only flake is no longer a delivery objective.
 
 ## Security boundary
 
@@ -74,8 +34,4 @@ No secret, signing key, privileged credential, or authorization decision may rel
 
 ## Transition state
 
-The current repository history contains previously public Invokrum implementation source. Removing buildable implementation from the current tree cannot revoke that historical disclosure. The binary-distribution cutover protects future implementation evolution prospectively.
-
-Until the replacement binary flake is independently green, the existing public source-building installation path remains available. Source/build CI and implementation files must not be removed first.
-
-The planned first release under the new topology is `v0.3.0`. Real canonical commit and artifact digests will be added only after that canonical release exists; placeholder release metadata is not accepted.
+Previously published source and its license remain unchanged. Existing release metadata and hashes retain their historical verification role. No private source is exported by this change, and no new public binary distribution is authorized.

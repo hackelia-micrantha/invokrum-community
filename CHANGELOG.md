@@ -4,6 +4,13 @@ All notable user-visible changes to Invokrum will be documented in this file.
 
 The format is based on Keep a Changelog principles, and versioned releases will follow Semantic Versioning once a stable public contract exists.
 
+## Unreleased
+
+### Security
+
+- Replace the unmaintained YAML dependency with a pinned maintained Serde-compatible adapter, retaining budget screening, strict preflight, duplicate-key error categories and the existing schema v1 contract. This is a source maintenance change, not a new binary release.
+- Raise the source-build MSRV to Rust 1.88 for the maintained YAML adapter. Existing tags and historical artifacts remain unchanged.
+
 ## 0.2.1 — prerelease
 
 ### Added
