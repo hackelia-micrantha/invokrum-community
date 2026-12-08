@@ -41,6 +41,7 @@ FORBIDDEN_CORE_DEPENDENCIES = {
     "serde_json",
     "serde_yaml",
     "serde_yaml_ng",
+    "serde_yaml_bw",
     "tokio",
     "tracing-subscriber",
 }
@@ -50,6 +51,7 @@ FORBIDDEN_CORE_SOURCE_TOKENS = {
     "serde_json::",
     "serde_yaml::",
     "serde_yaml_ng::",
+    "serde_yaml_bw::",
     "std::env::",
     "std::fs::",
     "std::net::",
@@ -147,6 +149,7 @@ FORBIDDEN_ACQUISITION_DEPENDENCIES = {
     "serde_json",
     "serde_yaml",
     "serde_yaml_ng",
+    "serde_yaml_bw",
     "tokio",
 }
 

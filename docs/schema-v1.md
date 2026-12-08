@@ -32,6 +32,8 @@ A future-version document containing duplicate keys or excessive nesting therefo
 
 Parser-facing error text is bounded before it becomes a public `SchemaError`, and unsupported schema names are truncated to a bounded representation.
 
+The maintained YAML adapter uses the parser's default budget screening and duplicate-key rejection in addition to the schema visitor. Duplicate keys rejected by either layer map to the same public duplicate-key error category, including equivalent quoted and plain keys. Backend resource limits can reject an input before the host's logical schema limits; these are upper bounds, not a guarantee that all inputs within them are accepted.
+
 ## Accepted YAML subset
 
 The v1 YAML surface is intentionally narrower than the complete YAML language. It supports one document containing ordinary string-keyed mappings, sequences, and scalar values. One leading `---` document-start marker is accepted.
