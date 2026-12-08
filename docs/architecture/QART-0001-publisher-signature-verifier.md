@@ -111,7 +111,7 @@ A host can authorize one or more fingerprints during key rotation by changing ho
 
 **Rust implementation evidence**
 
-`ed25519-dalek` 3.0.0 supports Rust 1.85 / edition 2024, matching Invokrum's current MSRV, exposes strict verification, forbids unsafe code in the crate itself, and does not require signing/key-generation, PEM, PKCS#8, serde, RNG, or hazmat features for verification.
+`ed25519-dalek` 3.0.0 supports Rust 1.85 / edition 2024, matching Invokrum's MSRV at the time of this verifier decision, exposes strict verification, forbids unsafe code in the crate itself, and does not require signing/key-generation, PEM, PKCS#8, serde, RNG, or hazmat features for verification.
 
 References:
 
